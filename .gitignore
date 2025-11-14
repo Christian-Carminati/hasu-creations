@@ -47,4 +47,3 @@ next-env.d.ts
 # django
 __pycache__*
 db.sqlite3
-staticfiles
