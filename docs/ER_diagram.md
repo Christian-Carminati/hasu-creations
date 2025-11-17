@@ -1,3 +1,4 @@
+```mermaid
 erDiagram
     USER ||--o{ ORDER : "places"
     USER ||--o{ REVIEW : "writes"
@@ -177,3 +178,4 @@ erDiagram
         int product_id FK
         datetime added_at
     }
+```

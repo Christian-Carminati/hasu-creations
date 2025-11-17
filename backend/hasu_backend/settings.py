@@ -36,7 +36,12 @@ INSTALLED_APPS = [
     'corsheaders',
     
     'products',
+    'orders',
+    'users',
+    'reviews',
 ]
+
+AUTH_USER_MODEL = 'users.User'
 
 # -------------------------------
 # Middleware
