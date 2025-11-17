@@ -1,6 +1,19 @@
-from rest_framework.response import Response
-from rest_framework.decorators import api_view
+from rest_framework import viewsets
+from .models import Category, Product, ProductImage, Variant
+from .serializers import CategorySerializer, ProductSerializer, ProductImageSerializer, VariantSerializer
 
-@api_view(["GET"])
-def ping(request):
-    return Response({"message": "Backend OK!"})
+class CategoryViewSet(viewsets.ModelViewSet):
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+
+class ProductViewSet(viewsets.ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+
+class ProductImageViewSet(viewsets.ModelViewSet):
+    queryset = ProductImage.objects.all()
+    serializer_class = ProductImageSerializer
+
+class VariantViewSet(viewsets.ModelViewSet):
+    queryset = Variant.objects.all()
+    serializer_class = VariantSerializer

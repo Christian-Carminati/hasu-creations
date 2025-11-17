@@ -1,8 +1,10 @@
 from django.contrib import admin
-from django.urls import path
-from products.views import ping
+from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/ping/', ping),
+    path('api/', include('users.urls')),
+    path('api/', include('products.urls')),
+    path('api/', include('reviews.urls')),
+    path('api/', include('orders.urls')),
 ]
