@@ -1,75 +1,91 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { User, Mail, MessageSquare, Send } from "lucide-react";
+import { Container } from "@/components/ui/Container";
+import { H1, P } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Textarea } from "@/components/ui/Textarea";
+import { Mail, MapPin, Phone } from "lucide-react";
 
-const ContactPage = () => {
+export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground pt-16">
-      <div className="container mx-auto py-20 px-4 text-center">
-        <motion.h1
-          initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="text-5xl font-serif font-bold text-secondary mb-6"
-        >
-          Contattaci
-        </motion.h1>
-        <motion.p
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-          className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12"
-        >
-          Hai domande o richieste particolari? Compila il modulo qui sotto e ti risponderemo il prima possibile.
-        </motion.p>
+    <div className="min-h-screen bg-background pt-24 pb-12">
+      <Container>
+        <div className="text-center mb-16">
+          <H1 className="mb-4">Contattaci</H1>
+          <P className="max-w-2xl mx-auto">
+            Hai domande sui nostri prodotti o vuoi richiedere un ordine personalizzato? 
+            Siamo qui per aiutarti.
+          </P>
+        </div>
 
-        <motion.form
-          initial={{ scale: 0.95, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.4, duration: 0.6 }}
-          className="max-w-xl mx-auto bg-card p-8 rounded-lg shadow-lg border border-border text-left"
-        >
-          <div className="relative mb-6">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
-            <Input
-              type="text"
-              id="name"
-              className="pl-12 h-12"
-              placeholder="Il tuo nome"
-            />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+          {/* Contact Info */}
+          <div className="space-y-8">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center flex-shrink-0">
+                <Mail className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-lg mb-1">Email</h3>
+                <p className="text-muted-foreground">info@hasucreations.com</p>
+                <p className="text-muted-foreground">support@hasucreations.com</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center flex-shrink-0">
+                <Phone className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-lg mb-1">Telefono</h3>
+                <p className="text-muted-foreground">+39 0123 456789</p>
+                <p className="text-sm text-muted-foreground mt-1">Lun-Ven, 9:00 - 18:00</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center flex-shrink-0">
+                <MapPin className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-lg mb-1">Atelier</h3>
+                <p className="text-muted-foreground">Via dell'Artigianato, 10</p>
+                <p className="text-muted-foreground">20100 Milano, Italia</p>
+              </div>
+            </div>
           </div>
-          <div className="relative mb-6">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
-            <Input
-              type="email"
-              id="email"
-              className="pl-12 h-12"
-              placeholder="latuaemail@esempio.com"
-            />
+
+          {/* Contact Form */}
+          <div className="bg-card border rounded-lg p-8 shadow-sm">
+            <form className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Nome</label>
+                  <Input placeholder="Il tuo nome" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Email</label>
+                  <Input type="email" placeholder="tua@email.com" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Oggetto</label>
+                <Input placeholder="Richiesta informazioni" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Messaggio</label>
+                <textarea 
+                  className="flex min-h-[150px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  placeholder="Scrivi qui il tuo messaggio..."
+                />
+              </div>
+              <Button className="w-full" size="lg">
+                Invia Messaggio
+              </Button>
+            </form>
           </div>
-          <div className="relative mb-6">
-            <MessageSquare className="absolute left-3 top-5 text-muted-foreground" size={20} />
-            <Textarea
-              id="message"
-              rows={6}
-              className="pl-12 pt-3"
-              placeholder="Scrivi qui il tuo messaggio..."
-            />
-          </div>
-          <div className="text-center">
-            <Button>
-              <Send size={20} className="mr-2" />
-              Invia Messaggio
-            </Button>
-          </div>
-        </motion.form>
-      </div>
+        </div>
+      </Container>
     </div>
   );
-};
-
-export default ContactPage;
+}

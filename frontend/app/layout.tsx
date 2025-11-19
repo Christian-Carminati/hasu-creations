@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { AuthProvider } from "@/context/AuthContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -38,9 +39,11 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <Navbar />
-          <main className="pt-16">{children}</main> {/* Add padding-top to avoid overlap with fixed navbar */}
-          <Footer />
+          <AuthProvider>
+            <Navbar />
+            <main className="pt-16">{children}</main> {/* Add padding-top to avoid overlap with fixed navbar */}
+            <Footer />
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

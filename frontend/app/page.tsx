@@ -1,155 +1,135 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
-import ProductCard from "@/components/ProductCard";
-import { Product } from "@/app/types"
 import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { H1, H2, P } from "@/components/ui/Typography";
 import { Hand, Sprout, Sparkle } from "lucide-react";
 import Pattern from "@/components/ui/Pattern";
 
-// Dummy product data for demonstration
-const dummyProducts: Product[] = [
-  {
-    id: 1,
-    name: "Kimono Floreale",
-    slug: "kimono-floreale",
-    description: "Un elegante kimono fatto a mano con motivi floreali.",
-    price: "120.00",
-    category: { id: 1, name: "Kimono", slug: "kimono", description: "" },
-    images: [{ id: 1, image_url: "https://via.placeholder.com/300x200/F6DCE9/4A2744?text=Kimono+Floreale", alt_text: "Kimono Floreale" }],
-    variants: [],
-    created_at: "2023-01-01T00:00:00Z",
-    updated_at: "2023-01-01T00:00:00Z",
-  },
-  {
-    id: 2,
-    name: "Abito in Lino Naturale",
-    slug: "abito-lino-naturale",
-    description: "Abito leggero e traspirante, ideale per l'estate.",
-    price: "85.00",
-    category: { id: 2, name: "Abiti", slug: "abiti", description: "" },
-    images: [{ id: 2, image_url: "https://via.placeholder.com/300x200/F2E9D8/4A2744?text=Abito+Lino", alt_text: "Abito in Lino Naturale" }],
-    variants: [],
-    created_at: "2023-02-01T00:00:00Z",
-    updated_at: "2023-02-01T00:00:00Z",
-  },
-  {
-    id: 3,
-    name: "Sciarpa di Seta Dipinta",
-    slug: "sciarpa-seta-dipinta",
-    description: "Sciarpa unica dipinta a mano con colori vivaci.",
-    price: "45.00",
-    category: { id: 3, name: "Accessori", slug: "accessori", description: "" },
-    images: [{ id: 3, image_url: "https://via.placeholder.com/300x200/E85C8B/F6DCE9?text=Sciarpa+Seta", alt_text: "Sciarpa di Seta Dipinta" }],
-    variants: [],
-    created_at: "2023-03-01T00:00:00Z",
-    updated_at: "2023-03-01T00:00:00Z",
-  },
-];
-
 export default function Home() {
+  const fadeIn = {
+    initial: { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.6 }
+  };
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <main className="flex min-h-screen flex-col">
       {/* Hero Section */}
-      <section
-        className="relative h-[75vh] flex items-center justify-center text-center overflow-hidden"
-      >
-        <div className="absolute inset-0 z-0 opacity-25">
+      <section className="relative h-[90vh] flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 z-0">
           <Pattern />
+          <div className="absolute inset-0 bg-background/30" /> {/* Overlay to soften pattern */}
+          <Image
+            src="/hero-bg.png"
+            alt="Hero Background"
+            fill
+            className="object-cover opacity-40 mix-blend-overlay"
+            priority
+          />
+          <div className="absolute inset-0 bg-black/30" />
         </div>
-        <div className="absolute inset-0 bg-color-background/50 z-10"></div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="relative z-20 p-8"
-        >
-          <h1 className="text-5xl md:text-7xl font-serif font-[700] text-color-foreground drop-shadow-lg">
-            Eleganza Artigianale
-          </h1>
-          <p className="mt-4 text-xl md:text-2xl font-[700] text-color-foreground/90 drop-shadow-md">
-            Capi unici, realizzati a mano con passione.
-          </p>
+        
+        <Container className="relative z-10 text-center text-white">
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.8 }}
-            className="mt-8"
+            initial="initial"
+            animate="animate"
+            variants={fadeIn}
           >
-            <Button asChild>
-              <Link href="/products">Scopri la Collezione</Link>
-            </Button>
+            <H1 className="text-5xl md:text-7xl font-serif mb-6 text-white drop-shadow-lg">
+              Elegance Handcrafted
+            </H1>
+            <P className="text-xl md:text-2xl mb-8 max-w-2xl mx-auto text-white/90 drop-shadow-md">
+              Discover our collection of bespoke corsets and dresses, designed to celebrate your unique beauty.
+            </P>
+            <div className="flex gap-4 justify-center">
+              <Link href="/products">
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white border-none">
+                  Shop Collection
+                </Button>
+              </Link>
+              <Link href="/about">
+                <Button variant="outline" size="lg" className="bg-transparent text-white border-white hover:bg-white hover:text-black">
+                  Our Story
+                </Button>
+              </Link>
+            </div>
           </motion.div>
-        </motion.div>
+        </Container>
       </section>
 
-      {/* Values Section */}
-      <section className="bg-muted py-20 px-4">
-        <div className="container mx-auto grid md:grid-cols-3 gap-12 text-center">
+      {/* Featured Categories */}
+      <section className="py-24 bg-background">
+        <Container>
           <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            whileInView={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="flex flex-col items-center"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
           >
-            <Hand size={40} className="text-accent mb-4" />
-            <h3 className="text-2xl font-serif text-secondary mb-3">Handmade</h3>
-            <p className="text-muted-foreground">
-              Ogni pezzo è realizzato a mano con la massima cura e attenzione ai dettagli.
-            </p>
+            <H2 className="mb-4">Curated Categories</H2>
+            <P>Explore our most loved collections</P>
           </motion.div>
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            whileInView={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="flex flex-col items-center"
-          >
-            <Sprout size={40} className="text-accent mb-4" />
-            <h3 className="text-2xl font-serif text-secondary mb-3">Sustainable</h3>
-            <p className="text-muted-foreground">
-              Selezioniamo materiali ecologici e sostenibili per ridurre il nostro impatto.
-            </p>
-          </motion.div>
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            whileInView={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-col items-center"
-          >
-            <Sparkle size={40} className="text-accent mb-4" />
-            <h3 className="text-2xl font-serif text-secondary mb-3">Unique</h3>
-            <p className="text-muted-foreground">
-              Le nostre collezioni sono prodotte in piccole quantità per garantire l&apos;esclusività.
-            </p>
-          </motion.div>
-        </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              { name: "Corsets", image: "/category-corsets.png", href: "/products?category=corsets" },
+              { name: "Dresses", image: "/category-dresses.png", href: "/products?category=dresses" }, // Placeholder until generated
+              { name: "Accessories", image: "/category-accessories.png", href: "/products?category=accessories" },
+            ].map((category, index) => (
+              <motion.div
+                key={category.name}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.2 }}
+                className="group relative h-96 overflow-hidden rounded-lg cursor-pointer"
+              >
+                <Link href={category.href}>
+                  <Image
+                    src={category.image}
+                    alt={category.name}
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <h3 className="text-3xl font-serif font-bold text-white">{category.name}</h3>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </Container>
       </section>
 
-      {/* Featured Products Section */}
-      <section className="container mx-auto py-20 px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center"
-        >
-          <h2 className="text-4xl font-serif font-bold text-secondary mb-4">Prodotti in Evidenza</h2>
-          <p className="text-lg text-muted-foreground mb-12 max-w-2xl mx-auto">
-            Una selezione dei nostri capi più amati, scelti per rappresentare l&apos;essenza di Hasu Creations.
-          </p>
-        </motion.div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {dummyProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-        <div className="text-center mt-16">
-          <Button variant="accent" asChild>
-            <Link href="/products">Vedi tutta la collezione</Link>
-          </Button>
-        </div>
+      {/* Value Proposition */}
+      <section className="py-24 bg-secondary text-secondary-foreground">
+        <Container>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+            {[
+              { title: "Handcrafted", description: "Every piece is made by hand with attention to detail.", icon: Hand },
+              { title: "Sustainable", description: "We use eco-friendly materials and ethical practices.", icon: Sprout },
+              { title: "Custom Fit", description: "Made to measure options for the perfect fit.", icon: Sparkle },
+            ].map((item, index) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.2 }}
+              >
+                <item.icon className="w-12 h-12 mx-auto mb-6 text-primary" />
+                <h3 className="text-xl font-bold mb-4">{item.title}</h3>
+                <p className="text-secondary-foreground/80">{item.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </Container>
       </section>
-    </div>
+    </main>
   );
 }

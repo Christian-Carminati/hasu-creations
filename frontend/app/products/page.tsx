@@ -1,135 +1,139 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { Container } from "@/components/ui/Container";
+import { H1, P } from "@/components/ui/Typography";
 import ProductCard from "@/components/ProductCard";
-import { Product } from "../types";
-import { Filter, ArrowUpDown } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Search } from "lucide-react";
+import { productService, Product, Category } from "@/lib/services/products";
 
-// Dummy product data for demonstration, expanded for this page
-const dummyProducts: Product[] = [
-  {
-    id: 1,
-    name: "Kimono Floreale",
-    slug: "kimono-floreale",
-    description: "Un elegante kimono fatto a mano con motivi floreali.",
-    price: "120.00",
-    category: { id: 1, name: "Kimono", slug: "kimono", description: "" },
-    images: [{ id: 1, image_url: "https://via.placeholder.com/300x200/F6DCE9/4A2744?text=Kimono+Floreale", alt_text: "Kimono Floreale" }],
-    variants: [],
-    created_at: "2023-01-01T00:00:00Z",
-    updated_at: "2023-01-01T00:00:00Z",
-  },
-  {
-    id: 2,
-    name: "Abito in Lino Naturale",
-    slug: "abito-lino-naturale",
-    description: "Abito leggero e traspirante, ideale per l'estate.",
-    price: "85.00",
-    category: { id: 2, name: "Abiti", slug: "abiti", description: "" },
-    images: [{ id: 2, image_url: "https://via.placeholder.com/300x200/F2E9D8/4A2744?text=Abito+Lino", alt_text: "Abito in Lino Naturale" }],
-    variants: [],
-    created_at: "2023-02-01T00:00:00Z",
-    updated_at: "2023-02-01T00:00:00Z",
-  },
-  {
-    id: 3,
-    name: "Sciarpa di Seta Dipinta",
-    slug: "sciarpa-seta-dipinta",
-    description: "Sciarpa unica dipinta a mano con colori vivaci.",
-    price: "45.00",
-    category: { id: 3, name: "Accessori", slug: "accessori", description: "" },
-    images: [{ id: 3, image_url: "https://via.placeholder.com/300x200/E85C8B/F6DCE9?text=Sciarpa+Seta", alt_text: "Sciarpa di Seta Dipinta" }],
-    variants: [],
-    created_at: "2023-03-01T00:00:00Z",
-    updated_at: "2023-03-01T00:00:00Z",
-  },
-  {
-    id: 4,
-    name: "Gonna in Velluto",
-    slug: "gonna-velluto",
-    description: "Elegante gonna in velluto color prugna.",
-    price: "75.00",
-    category: { id: 4, name: "Gonne", slug: "gonne", description: "" },
-    images: [{ id: 4, image_url: "https://via.placeholder.com/300x200/4A2744/F2E9D8?text=Gonna+Velluto", alt_text: "Gonna in Velluto" }],
-    variants: [],
-    created_at: "2023-04-01T00:00:00Z",
-    updated_at: "2023-04-01T00:00:00Z",
-  },
-  {
-    id: 5,
-    name: "Top in Raso di Seta",
-    slug: "top-raso-seta",
-    description: "Top smanicato in raso di seta color verde foglia.",
-    price: "60.00",
-    category: { id: 5, name: "Top", slug: "top", description: "" },
-    images: [{ id: 5, image_url: "https://via.placeholder.com/300x200/88A36E/F2E9D8?text=Top+Raso", alt_text: "Top in Raso di Seta" }],
-    variants: [],
-    created_at: "2023-05-01T00:00:00Z",
-    updated_at: "2023-05-01T00:00:00Z",
-  },
-  {
-    id: 6,
-    name: "Borsa in Ecopelle",
-    slug: "borsa-ecopelle",
-    description: "Borsa a tracolla realizzata in ecopelle di alta qualità.",
-    price: "95.00",
-    category: { id: 3, name: "Accessori", slug: "accessori", description: "" },
-    images: [{ id: 6, image_url: "https://via.placeholder.com/300x200/1A1A1A/F2E9D8?text=Borsa", alt_text: "Borsa in Ecopelle" }],
-    variants: [],
-    created_at: "2023-06-01T00:00:00Z",
-    updated_at: "2023-06-01T00:00:00Z",
-  },
-];
+import { ProductGridSkeleton } from "@/components/ui/Skeletons";
 
-const ProductsPage = () => {
+export default function CatalogPage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [productsData, categoriesData] = await Promise.all([
+          productService.getProducts(),
+          productService.getCategories(),
+        ]);
+        setProducts(productsData);
+        setCategories(categoriesData);
+      } catch (err) {
+        setError("Errore nel caricamento dei prodotti");
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory 
+      ? categories.find(c => c.slug === selectedCategory)?.id === product.category
+      : true;
+    return matchesSearch && matchesCategory;
+  });
+
   return (
-    <div className="min-h-screen bg-background text-foreground pt-16">
-      <div className="container mx-auto py-20 px-4">
+    <div className="min-h-screen bg-background pt-24 pb-12">
+      <Container>
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center mb-12"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-12 text-center"
         >
-          <h1 className="text-5xl font-serif font-bold text-secondary mb-4">La Nostra Collezione</h1>
-          <p className="text-lg text-muted-foreground">Scopri tutti i capi unici realizzati a mano per te.</p>
+          <H1 className="mb-4">La Nostra Collezione</H1>
+          <P className="max-w-2xl mx-auto">
+            Esplora i nostri capi unici, realizzati a mano con passione e cura per i dettagli.
+          </P>
         </motion.div>
 
-        {/* Filters and Sorting Placeholder */}
-        <div className="flex flex-col md:flex-row justify-between items-center mb-8 bg-card p-4 rounded-lg border border-border gap-4">
-          <div className="flex items-center space-x-4">
-            <Filter size={20} className="text-muted-foreground" />
-            <span className="text-muted-foreground font-medium">Filtra per: </span>
-            <select className="bg-background border border-input rounded-md p-2">
-              <option>Categoria</option>
-            </select>
-            <select className="bg-background border border-input rounded-md p-2">
-              <option>Colore</option>
-            </select>
+        {error && (
+          <div className="mb-4 p-3 bg-destructive/10 border border-destructive rounded-lg text-destructive text-sm text-center">
+            {error}
           </div>
-          <div className="flex items-center space-x-4">
-            <ArrowUpDown size={20} className="text-muted-foreground" />
-            <span className="text-muted-foreground font-medium">Ordina per: </span>
-            <select className="bg-background border border-input rounded-md p-2">
-              <option>Novità</option>
-              <option>Prezzo crescente</option>
-              <option>Prezzo decrescente</option>
-            </select>
+        )}
+
+        {/* Filters & Search */}
+        <div className="mb-8 flex flex-col md:flex-row gap-4 items-center justify-between sticky top-20 z-30 bg-background/95 backdrop-blur py-4 border-b">
+          <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 w-full md:w-auto no-scrollbar">
+            <Button
+              variant={selectedCategory === null ? "default" : "outline"}
+              onClick={() => setSelectedCategory(null)}
+              className="whitespace-nowrap"
+            >
+              Tutti
+            </Button>
+            {categories.map((category) => (
+              <Button
+                key={category.id}
+                variant={selectedCategory === category.slug ? "default" : "outline"}
+                onClick={() => setSelectedCategory(category.slug)}
+                className="whitespace-nowrap"
+              >
+                {category.name}
+              </Button>
+            ))}
+          </div>
+          
+          <div className="relative w-full md:w-72">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
+            <Input
+              placeholder="Cerca prodotti..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
           </div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.8 }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
-        >
-          {dummyProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </motion.div>
-      </div>
+        {/* Loading State */}
+        {loading && <ProductGridSkeleton count={6} />}
+
+        {/* Product Grid */}
+        {!loading && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredProducts.map((product) => (
+              <motion.div
+                key={product.id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                layout
+              >
+                <ProductCard product={product} />
+              </motion.div>
+            ))}
+          </div>
+        )}
+
+        {!loading && filteredProducts.length === 0 && (
+          <div className="text-center py-20">
+            <P>Nessun prodotto trovato.</P>
+            <Button 
+              variant="link" 
+              onClick={() => { setSearchTerm(""); setSelectedCategory(null); }}
+            >
+              Resetta filtri
+            </Button>
+          </div>
+        )}
+      </Container>
     </div>
   );
-};
-
-export default ProductsPage;
+}

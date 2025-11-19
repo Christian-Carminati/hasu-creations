@@ -2,62 +2,83 @@
    🎨 LIGHT THEME VARIABLES
    =========================== */
 :root {
-  --c-bg: hsl(30, 20%, 96%); /* Very light, warm beige */
-  --c-fg: hsl(210, 10%, 20%); /* Soft charcoal blue */
+  /* Base */
+  --c-bg: hsl(30, 20%, 96%); /* Cream */
+  --c-fg: hsl(30, 10%, 15%); /* Dark Brown */
 
-  --c-card: hsl(30, 20%, 98%); /* Lighter card background */
-  --c-card-fg: hsl(210, 10%, 20%);
+  /* Card */
+  --c-card: hsl(30, 20%, 98%);
+  --c-card-fg: hsl(30, 10%, 15%);
 
+  /* Popover */
   --c-popover: hsl(30, 20%, 98%);
-  --c-popover-fg: hsl(210, 10%, 20%);
+  --c-popover-fg: hsl(30, 10%, 15%);
 
-  --c-primary: hsl(340, 60%, 75%); /* Reverted to Dusty Rose */
-  --c-primary-fg: hsl(30, 20%, 98%);
+  /* Primary - Dusty Rose */
+  --c-primary: hsl(340, 40%, 60%);
+  --c-primary-fg: hsl(30, 20%, 96%);
 
-  --c-secondary: hsl(320, 73%, 36%); /* Dark Pink */
-  --c-secondary-fg: hsl(0, 0%, 95%); /* Off-white */
+  /* Secondary - Dark Brown */
+  --c-secondary: hsl(30, 10%, 20%);
+  --c-secondary-fg: hsl(30, 20%, 96%);
 
-  --c-muted: hsl(30, 30%, 90%); /* Soft Peach */
-  --c-muted-fg: hsl(210, 10%, 30%); /* Darker Soft Charcoal */
+  /* Muted */
+  --c-muted: hsl(30, 15%, 90%);
+  --c-muted-fg: hsl(30, 10%, 40%);
 
-  --c-accent: hsl(80, 30%, 45%); /* Reverted to Olive Green */
-  --c-accent-fg: hsl(0, 0%, 100%); /* White */
+  /* Accent - Soft Olive/Gold */
+  --c-accent: hsl(45, 30%, 50%);
+  --c-accent-fg: hsl(30, 20%, 96%);
 
-  --c-border: hsl(30, 15%, 85%);
-  --c-input: hsl(30, 15%, 85%);
-  --c-ring: hsl(340, 60%, 75%); /* Reverted to match primary */
+  /* Destructive */
+  --c-destructive: hsl(0, 50%, 50%);
+  --c-destructive-fg: hsl(30, 20%, 96%);
+
+  /* Border/Input/Ring */
+  --c-border: hsl(30, 10%, 80%);
+  --c-input: hsl(30, 10%, 80%);
+  --c-ring: hsl(340, 40%, 60%);
 
   --radius: 0.5rem;
 }
 
-/* ===========================
-   🌑 DARK THEME VARIABLES
-   =========================== */
 .dark {
-  --c-bg: hsl(210, 10%, 10%); /* Very dark charcoal */
-  --c-fg: hsl(30, 20%, 90%); /* Light, warm beige */
+  /* Base */
+  --c-bg: hsl(30, 10%, 10%); /* Dark Chocolate */
+  --c-fg: hsl(30, 20%, 90%); /* Cream */
 
-  --c-card: hsl(210, 10%, 15%);
+  /* Card */
+  --c-card: hsl(30, 10%, 12%);
   --c-card-fg: hsl(30, 20%, 90%);
 
-  --c-popover: hsl(210, 10%, 15%);
+  /* Popover */
+  --c-popover: hsl(30, 10%, 12%);
   --c-popover-fg: hsl(30, 20%, 90%);
 
-  --c-primary: hsl(340, 60%, 75%); /* Reverted to Dusty Rose */
-  --c-primary-fg: hsl(0, 0%, 10%);
+  /* Primary - Dusty Rose (Lighter for dark mode) */
+  --c-primary: hsl(340, 40%, 65%);
+  --c-primary-fg: hsl(30, 10%, 10%);
 
-  --c-secondary: hsl(320, 73%, 36%); /* Darker earthy brown */
-  --c-secondary-fg: hsl(0, 0%, 95%);
+  /* Secondary - Cream/Beige */
+  --c-secondary: hsl(30, 15%, 85%);
+  --c-secondary-fg: hsl(30, 10%, 15%);
 
-  --c-muted: hsl(210, 10%, 20%); /* Darker muted background */
-  --c-muted-fg: hsl(30, 20%, 80%);
+  /* Muted */
+  --c-muted: hsl(30, 10%, 20%);
+  --c-muted-fg: hsl(30, 10%, 60%);
 
-  --c-accent: hsl(80, 30%, 45%); /* Reverted to Olive Green */
-  --c-accent-fg: hsl(0, 0%, 10%);
+  /* Accent */
+  --c-accent: hsl(45, 30%, 50%);
+  --c-accent-fg: hsl(30, 20%, 90%);
 
-  --c-border: hsl(210, 10%, 25%);
-  --c-input: hsl(210, 10%, 25%);
-  --c-ring: hsl(340, 60%, 75%); /* Reverted to match primary */
+  /* Destructive */
+  --c-destructive: hsl(0, 60%, 40%);
+  --c-destructive-fg: hsl(30, 20%, 90%);
+
+  /* Border/Input/Ring */
+  --c-border: hsl(30, 10%, 20%);
+  --c-input: hsl(30, 10%, 20%);
+  --c-ring: hsl(340, 40%, 65%);
 }
 @import "tailwindcss";
 

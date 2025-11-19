@@ -2,11 +2,52 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, FormEvent } from "react";
 import { User, Mail, Lock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { useAuth } from "@/context/AuthContext";
 
 const RegisterPage = () => {
+  const router = useRouter();
+  const { register } = useAuth();
+  const [formData, setFormData] = useState({
+    first_name: "",
+    last_name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    if (formData.password !== formData.confirmPassword) {
+      setError("Le password non corrispondono");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await register({
+        email: formData.email,
+        password: formData.password,
+        first_name: formData.first_name,
+        last_name: formData.last_name,
+      });
+      router.push("/login?registered=true");
+    } catch (err: any) {
+      setError(err.response?.data?.email?.[0] || "Registrazione fallita. Riprova.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center py-12 px-4 pt-16">
       <motion.div
@@ -21,15 +62,37 @@ const RegisterPage = () => {
             <p className="text-muted-foreground mt-2">Entra a far parte del mondo Hasu Creations</p>
           </div>
 
-          <form className="space-y-6">
+          {error && (
+            <div className="mb-4 p-3 bg-destructive/10 border border-destructive rounded-lg text-destructive text-sm">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-6">
             <div className="relative">
-              <label htmlFor="name" className="sr-only">Nome</label>
+              <label htmlFor="first_name" className="sr-only">Nome</label>
               <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
               <Input
                 type="text"
-                id="name"
+                id="first_name"
+                value={formData.first_name}
+                onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
                 className="pl-12 h-12"
-                placeholder="Il tuo nome"
+                placeholder="Nome"
+                required
+              />
+            </div>
+            <div className="relative">
+              <label htmlFor="last_name" className="sr-only">Cognome</label>
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
+              <Input
+                type="text"
+                id="last_name"
+                value={formData.last_name}
+                onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
+                className="pl-12 h-12"
+                placeholder="Cognome"
+                required
               />
             </div>
             <div className="relative">
@@ -38,8 +101,11 @@ const RegisterPage = () => {
               <Input
                 type="email"
                 id="email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 className="pl-12 h-12"
                 placeholder="latuaemail@esempio.com"
+                required
               />
             </div>
             <div className="relative">
@@ -48,8 +114,11 @@ const RegisterPage = () => {
               <Input
                 type="password"
                 id="password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 className="pl-12 h-12"
                 placeholder="Crea una password"
+                required
               />
             </div>
             <div className="relative">
@@ -58,14 +127,17 @@ const RegisterPage = () => {
               <Input
                 type="password"
                 id="confirm-password"
+                value={formData.confirmPassword}
+                onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                 className="pl-12 h-12"
                 placeholder="Conferma la password"
+                required
               />
             </div>
 
             <div>
-              <Button type="submit" className="w-full">
-                Registrati
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Registrazione in corso..." : "Registrati"}
               </Button>
             </div>
           </form>

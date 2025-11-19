@@ -1,151 +1,167 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Image from "next/image";
+import { useState } from "react";
 import Link from "next/link";
-import { Product } from "@/app/types";
+import Image from "next/image";
+import { motion } from "framer-motion";
+import { Container } from "@/components/ui/Container";
+import { H1, H2, P } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Button";
-import { Trash2 } from "lucide-react";
-import { ShoppingBag } from "lucide-react";
-import { Hand, Sprout, Sparkle } from "lucide-react";
+import { Input } from "@/components/ui/Input";
+import { Trash2, Plus, Minus, ArrowRight } from "lucide-react";
 
 // Dummy cart data
-const dummyCartItems: { product: Product, quantity: number }[] = [
+const initialCartItems = [
   {
-    product: {
-      id: 1,
-      name: "Kimono Floreale",
-      slug: "kimono-floreale",
-      description: "",
-      price: "120.00",
-      category: { id: 1, name: "Kimono", slug: "kimono", description: "" },
-      images: [{ id: 1, image_url: "https://via.placeholder.com/150/F6DCE9/4A2744?text=Kimono", alt_text: "Kimono" }],
-      variants: [],
-      created_at: "",
-      updated_at: ""
-    },
+    id: 1,
+    name: "Kimono Floreale",
+    price: 120.00,
     quantity: 1,
+    image: "/placeholder.jpg",
+    variant: "Rosa / S"
   },
   {
-    product: {
-      id: 2,
-      name: "Abito in Lino Naturale",
-      slug: "abito-lino-naturale",
-      description: "",
-      price: "85.00",
-      category: { id: 2, name: "Abiti", slug: "abiti", description: "" },
-      images: [{ id: 2, image_url: "https://via.placeholder.com/150/F2E9D8/4A2744?text=Abito", alt_text: "Abito" }],
-      variants: [],
-      created_at: "",
-      updated_at: ""
-    },
+    id: 2,
+    name: "Sciarpa di Seta",
+    price: 45.00,
     quantity: 2,
-  },
+    image: "/placeholder.jpg",
+    variant: "Unica"
+  }
 ];
 
-const CartPage = () => {
-  const subtotal = dummyCartItems.reduce((acc, item) => acc + parseFloat(item.product.price) * item.quantity, 0);
-  const shipping = 15.00;
+export default function CartPage() {
+  const [cartItems, setCartItems] = useState(initialCartItems);
+
+  const updateQuantity = (id: number, change: number) => {
+    setCartItems(items => items.map(item => {
+      if (item.id === id) {
+        const newQuantity = Math.max(1, item.quantity + change);
+        return { ...item, quantity: newQuantity };
+      }
+      return item;
+    }));
+  };
+
+  const removeItem = (id: number) => {
+    setCartItems(items => items.filter(item => item.id !== id));
+  };
+
+  const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const shipping = subtotal > 100 ? 0 : 10;
   const total = subtotal + shipping;
 
-  return (
-    <div className="min-h-screen bg-background text-foreground pt-16">
-      <div className="container mx-auto py-20 px-4">
-        <motion.h1
-          initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="text-5xl font-serif font-bold text-secondary mb-12 text-center"
-        >
-          Il Tuo Carrello
-        </motion.h1>
+  if (cartItems.length === 0) {
+    return (
+      <div className="min-h-screen bg-background pt-24 pb-12 flex items-center justify-center">
+        <Container className="text-center">
+          <H2 className="mb-4">Il tuo carrello è vuoto</H2>
+          <P className="mb-8">Sembra che tu non abbia ancora aggiunto nulla.</P>
+          <Button asChild size="lg">
+            <Link href="/products">Inizia lo Shopping</Link>
+          </Button>
+        </Container>
+      </div>
+    );
+  }
 
-        {dummyCartItems.length > 0 ? (
-          <div className="grid lg:grid-cols-3 gap-12">
-            {/* Cart Items */}
-            <motion.div
-              initial={{ x: -50, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.2, duration: 0.6 }}
-              className="lg:col-span-2 space-y-6"
-            >
-              {dummyCartItems.map((item) => (
-                <div key={item.product.id} className="flex items-center bg-card p-4 rounded-lg shadow-md border border-border">
+  return (
+    <div className="min-h-screen bg-background pt-24 pb-12">
+      <Container>
+        <H1 className="mb-8">Il Tuo Carrello</H1>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+          {/* Cart Items */}
+          <div className="lg:col-span-2 space-y-6">
+            {cartItems.map((item) => (
+              <motion.div
+                key={item.id}
+                layout
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                className="flex gap-4 p-4 rounded-lg border bg-card"
+              >
+                <div className="relative w-24 h-24 flex-shrink-0 overflow-hidden rounded-md bg-muted">
                   <Image
-                    src={item.product.images[0].image_url}
-                    alt={item.product.name}
-                    width={100}
-                    height={100}
-                    className="rounded-md object-cover"
+                    src={item.image}
+                    alt={item.name}
+                    fill
+                    className="object-cover"
                   />
-                  <div className="flex-grow ml-6">
-                    <h2 className="text-lg font-serif text-secondary">{item.product.name}</h2>
-                    <p className="text-primary font-semibold mt-1">${parseFloat(item.product.price).toFixed(2)}</p>
-                  </div>
-                  <div className="flex items-center space-x-4">
-                    <input
-                      type="number"
-                      value={item.quantity}
-                      min="1"
-                      className="w-16 text-center bg-background border border-input rounded-md py-1"
-                      readOnly // For demonstration
-                    />
-                    <button className="text-muted-foreground hover:text-red-500 transition-colors">
-                      <Trash2 size={20} />
+                </div>
+                
+                <div className="flex-grow flex flex-col justify-between">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="font-serif font-medium text-lg">{item.name}</h3>
+                      <p className="text-sm text-muted-foreground">{item.variant}</p>
+                    </div>
+                    <button 
+                      onClick={() => removeItem(item.id)}
+                      className="text-muted-foreground hover:text-destructive transition-colors"
+                    >
+                      <Trash2 className="w-5 h-5" />
                     </button>
                   </div>
-                </div>
-              ))}
-            </motion.div>
 
-            {/* Order Summary */}
-            <motion.div
-              initial={{ x: 50, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.4, duration: 0.6 }}
-              className="bg-card p-8 rounded-lg shadow-lg border border-border h-fit"
-            >
-              <h2 className="text-2xl font-serif font-bold text-secondary border-b border-border pb-4 mb-4">Riepilogo Ordine</h2>
-              <div className="space-y-4 text-muted-foreground">
-                <div className="flex justify-between">
-                  <span>Subtotale</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <div className="flex justify-between items-center mt-4">
+                    <div className="flex items-center gap-3">
+                      <button 
+                        onClick={() => updateQuantity(item.id, -1)}
+                        className="p-1 rounded-md hover:bg-muted transition-colors"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="w-8 text-center font-medium">{item.quantity}</span>
+                      <button 
+                        onClick={() => updateQuantity(item.id, 1)}
+                        className="p-1 rounded-md hover:bg-muted transition-colors"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <p className="font-bold text-lg">€{(item.price * item.quantity).toFixed(2)}</p>
+                  </div>
                 </div>
-                <div className="flex justify-between">
-                  <span>Spedizione</span>
-                  <span>${shipping.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-xl font-bold text-foreground border-t border-border pt-4 mt-4">
-                  <span>Totale</span>
-                  <span>${total.toFixed(2)}</span>
-                </div>
-              </div>
-              <div className="mt-8">
-                <Button asChild className="w-full">
-                  <Link href="/checkout">Procedi al Checkout</Link>
-                </Button>
-              </div>
-            </motion.div>
+              </motion.div>
+            ))}
           </div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center py-20"
-          >
-            <ShoppingBag size={60} className="mx-auto text-muted-foreground" />
-            <h2 className="mt-6 text-2xl font-serif text-secondary">Il tuo carrello è vuoto</h2>
-            <p className="mt-2 text-muted-foreground">Sembra che tu non abbia ancora aggiunto nulla.</p>
-            <div className="mt-8">
-              <Button asChild>
-                <Link href="/products">Torna allo shopping</Link>
+
+          {/* Summary */}
+          <div className="lg:col-span-1">
+            <div className="sticky top-24 p-6 rounded-lg border bg-card space-y-6">
+              <H2 className="text-xl">Riepilogo Ordine</H2>
+              
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Subtotale</span>
+                  <span>€{subtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Spedizione</span>
+                  <span>{shipping === 0 ? "Gratuita" : `€${shipping.toFixed(2)}`}</span>
+                </div>
+              </div>
+
+              <div className="border-t pt-4 flex justify-between font-bold text-lg">
+                <span>Totale</span>
+                <span>€{total.toFixed(2)}</span>
+              </div>
+
+              <Button className="w-full" size="lg" asChild>
+                <Link href="/checkout">
+                  Procedi al Checkout <ArrowRight className="ml-2 w-4 h-4" />
+                </Link>
               </Button>
+
+              <p className="text-xs text-center text-muted-foreground mt-4">
+                Spedizione gratuita per ordini superiori a €100
+              </p>
             </div>
-          </motion.div>
-        )}
-      </div>
+          </div>
+        </div>
+      </Container>
     </div>
   );
-};
-
-export default CartPage;
+}

@@ -1,57 +1,121 @@
 "use client";
 
-import Link from 'next/link';
-import React, { useState, useEffect } from 'react';
-import { ShoppingBag, UserPen, SquareUserRound } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import Link from "next/link";
+import { useState } from "react";
+import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { ShoppingBag, Menu, X, User } from "lucide-react";
+import { Button } from "./ui/Button";
+import { Container } from "./ui/Container";
+import { ThemeToggle } from "./ui/ThemeToggle";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
 
-const Navbar: React.FC = () => {
-  const [scrolled, setScrolled] = useState(false);
+export default function Navbar() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { scrollY } = useScroll();
+  const { user } = useAuth();
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    if (latest > 50) {
+      setIsScrolled(true);
+    } else {
+      setIsScrolled(false);
+    }
+  });
+
+  const navLinks = [
+    { name: "Home", href: "/" },
+    { name: "Catalog", href: "/products" },
+    { name: "About", href: "/about" },
+    { name: "Contact", href: "/contact" },
+  ];
 
   return (
     <motion.nav
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        scrolled ? 'bg-card/80 backdrop-blur-sm border-b border-border' : 'bg-transparent'
-      }`}
+      className={cn(
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+        isScrolled ? "bg-background/80 backdrop-blur-md shadow-sm py-2" : "bg-transparent py-4"
+      )}
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.5 }}
     >
-      <div className="container mx-auto flex justify-between items-center p-4 text-foreground ">
-        <div className="hidden md:flex items-center space-x-6">
-          <Link href="/products" className="hover:text-primary transition-colors">
-            Prodotti
-          </Link>
-          <Link href="/about" className="hover:text-primary transition-colors">
-            Chi Siamo
-          </Link>
-        </div>
-
-        <Link href="/" className="text-3xl font-serif font-bold text-secondary absolute left-1/2 -translate-x-1/2">
+      <Container className="flex items-center justify-between">
+        {/* Logo */}
+        <Link href="/" className="text-2xl font-serif font-bold text-primary">
           Hasu Creations
         </Link>
 
-        <div className="flex items-center space-x-4">
-          <Link href="/contact" className="hidden md:block hover:text-primary transition-colors">
-            <UserPen size={20} />
-          </Link>
-          <Link href="/cart" className="hover:text-primary transition-colors">
-            <ShoppingBag size={20} />
-          </Link>
-          <Link href="/login" className="hover:text-primary transition-colors">
-            <SquareUserRound size={20} />
-          </Link>
-          <ThemeToggle />
+        {/* Desktop Menu */}
+        <div className="hidden md:flex items-center gap-8">
+          {navLinks.map((link) => (
+            <Link
+              key={link.name}
+              href={link.href}
+              className="text-sm font-medium text-foreground hover:text-primary transition-colors"
+            >
+              {link.name}
+            </Link>
+          ))}
         </div>
-      </div>
+
+        {/* Icons */}
+        <div className="hidden md:flex items-center gap-4">
+          <ThemeToggle />
+          <Link href={user ? "/profile" : "/login"}>
+             <Button variant="ghost" size="icon">
+              <User className="w-5 h-5" />
+            </Button>
+          </Link>
+          <Link href="/cart">
+            <Button variant="ghost" size="icon" className="relative">
+              <ShoppingBag className="w-5 h-5" />
+              <span className="absolute top-0 right-0 w-2 h-2 bg-primary rounded-full" />
+            </Button>
+          </Link>
+        </div>
+
+        {/* Mobile Menu Toggle */}
+        <button
+          className="md:hidden text-foreground"
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        >
+          {isMobileMenuOpen ? <X /> : <Menu />}
+        </button>
+      </Container>
+
+      {/* Mobile Menu */}
+      {isMobileMenuOpen && (
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          className="md:hidden bg-background border-t"
+        >
+          <Container className="flex flex-col gap-4 py-4">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className="text-sm font-medium text-foreground hover:text-primary"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                {link.name}
+              </Link>
+            ))}
+            <div className="flex items-center gap-4 pt-4 border-t">
+              <ThemeToggle />
+              <Link href="/login" className="flex items-center gap-2 text-sm font-medium">
+                <User className="w-4 h-4" /> Login
+              </Link>
+              <Link href="/cart" className="flex items-center gap-2 text-sm font-medium">
+                <ShoppingBag className="w-4 h-4" /> Cart
+              </Link>
+            </div>
+          </Container>
+        </motion.div>
+      )}
     </motion.nav>
   );
-};
-
-export default Navbar;
+}

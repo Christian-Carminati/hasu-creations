@@ -5,6 +5,7 @@ class AddressSerializer(serializers.ModelSerializer):
     class Meta:
         model = Address
         fields = '__all__'
+        read_only_fields = ['user']
 
 class CouponSerializer(serializers.ModelSerializer):
     class Meta:
@@ -41,3 +42,13 @@ class CartSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cart
         fields = '__all__'
+
+class CreateOrderItemSerializer(serializers.Serializer):
+    variant_id = serializers.IntegerField()
+    quantity = serializers.IntegerField(min_value=1)
+
+class CreateOrderSerializer(serializers.Serializer):
+    shipping_address_id = serializers.IntegerField()
+    items = CreateOrderItemSerializer(many=True)
+    payment_method = serializers.CharField(max_length=50)
+    notes = serializers.CharField(required=False, allow_blank=True)

@@ -5,7 +5,7 @@ from .views import OrderViewSet, OrderItemViewSet, AddressViewSet, CouponViewSet
 router = DefaultRouter()
 router.register(r'orders', OrderViewSet)
 router.register(r'order-items', OrderItemViewSet)
-router.register(r'addresses', AddressViewSet)
+router.register(r'addresses', AddressViewSet, basename='address')
 router.register(r'coupons', CouponViewSet)
 router.register(r'wishlist-items', WishlistItemViewSet)
 router.register(r'carts', CartViewSet)

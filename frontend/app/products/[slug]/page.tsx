@@ -1,97 +1,255 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { Product } from '../../../app/types'; // Adjust path as needed
-import Image from 'next/image';
-import { useParams } from 'next/navigation';
+import { useState, useEffect } from "react";
+import Image from "next/image";
+import { useParams } from "next/navigation";
+import { motion } from "framer-motion";
+import { Container } from "@/components/ui/Container";
+import { H1, P } from "@/components/ui/Typography";
+import { Button } from "@/components/ui/Button";
+import { Star, Truck, ShieldCheck, ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { productService, Product } from "@/lib/services/products";
+import { reviewService, Review, CreateReviewData } from "@/lib/services/reviews";
+import { useAuth } from "@/context/AuthContext";
+import { Input } from "@/components/ui/Input";
 
-export default function ProductDetailPage() {
-  const { slug } = useParams();
+export default function ProductPage() {
+  const params = useParams();
+  const slug = params.slug as string;
+  const { user } = useAuth();
+
   const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Review form state
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   useEffect(() => {
-    async function fetchProduct() {
-      if (!slug) return;
+    const fetchData = async () => {
       try {
-        const response = await fetch(`http://localhost:8000/api/products/${slug}/`);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const data: Product = await response.json();
-        setProduct(data);
-      } catch (error) {
-        // Gestione corretta del tipo error
-        if (error instanceof Error) {
-          setError(error.message);
-        } else {
-          setError('An unknown error occurred');
-        }
+        setLoading(true);
+        const productData = await productService.getProductBySlug(slug);
+        setProduct(productData);
+        
+        // Fetch reviews for this product
+        const reviewsData = await reviewService.getReviews(productData.id);
+        setReviews(reviewsData);
+      } catch (err) {
+        setError("Errore nel caricamento del prodotto");
+        console.error(err);
       } finally {
         setLoading(false);
       }
-    }
+    };
 
-    fetchProduct();
+    fetchData();
   }, [slug]);
 
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!product || !user) return;
+
+    try {
+      setSubmittingReview(true);
+      const newReview = await reviewService.createReview({
+        product: product.id,
+        rating: reviewRating,
+        comment: reviewComment,
+      });
+      setReviews([newReview, ...reviews]);
+      setReviewComment("");
+      setReviewRating(5);
+      setShowReviewForm(false);
+    } catch (err) {
+      console.error("Errore nell'invio della recensione:", err);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
   if (loading) {
-    return <div className="container mx-auto p-4 text-center">Loading product details...</div>;
+    return (
+      <div className="min-h-screen bg-background pt-24 pb-12 flex items-center justify-center">
+        <P>Caricamento...</P>
+      </div>
+    );
   }
 
-  if (error) {
-    return <div className="container mx-auto p-4 text-red-500 text-center">Error: {error}</div>;
-  }
-
-  if (!product) {
-    return <div className="container mx-auto p-4 text-center">Product not found.</div>;
+  if (error || !product) {
+    return (
+      <div className="min-h-screen bg-background pt-24 pb-12">
+        <Container>
+          <div className="text-center">
+            <P className="text-destructive">{error || "Prodotto non trovato"}</P>
+            <Button asChild className="mt-4">
+              <Link href="/products">Torna al catalogo</Link>
+            </Button>
+          </div>
+        </Container>
+      </div>
+    );
   }
 
   return (
-    <div className="container mx-auto p-8">
-      <div className="flex flex-col lg:flex-row gap-8">
-        <div className="lg:w-1/2">
-          {product.images.length > 0 && (
-            <div className="relative w-full h-96 rounded-lg overflow-hidden shadow-lg">
-              <Image
-                src={product.images[0].image_url}
-                alt={product.name}
-                layout="fill"
-                objectFit="cover"
-                className="rounded-lg"
-              />
-            </div>
-          )}
-          {/* Add more images here if available */}
-        </div>
-        <div className="lg:w-1/2">
-          <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{product.name}</h1>
-          <p className="text-gray-600 text-lg mb-4">{product.category.name}</p>
-          <p className="text-gray-800 text-xl leading-relaxed mb-6">{product.description}</p>
-          <p className="text-3xl font-bold text-indigo-600 mb-6">${product.price}</p>
+    <div className="min-h-screen bg-background pt-24 pb-12">
+      <Container>
+        <Link href="/products" className="inline-flex items-center text-muted-foreground hover:text-primary mb-8 transition-colors">
+          <ArrowLeft className="w-4 h-4 mr-2" /> Torna al catalogo
+        </Link>
 
-          {product.variants.length > 0 && (
-            <div className="mb-6">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-3">Available Variants</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {product.variants.map((variant) => (
-                  <div key={variant.id} className="border p-4 rounded-md shadow-sm">
-                    <p><strong>Color:</strong> {variant.color}</p>
-                    <p><strong>Size:</strong> {variant.size}</p>
-                    <p><strong>Material:</strong> {variant.material}</p>
-                    <p><strong>Stock:</strong> {variant.stock}</p>
-                  </div>
-                ))}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+          {/* Image */}
+          <div className="space-y-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="relative aspect-[3/4] overflow-hidden rounded-lg bg-muted"
+            >
+              <Image
+                src="/placeholder.jpg"
+                alt={product.name}
+                fill
+                className="object-cover"
+                priority
+              />
+            </motion.div>
+          </div>
+
+          {/* Product Info */}
+          <div className="space-y-8">
+            <div>
+              <H1 className="mb-2">{product.name}</H1>
+              <p className="text-2xl font-bold text-foreground">€{product.base_price}</p>
+            </div>
+
+            <div className="prose prose-stone dark:prose-invert">
+              <p>{product.description}</p>
+              {product.materials && (
+                <div className="mt-4">
+                  <strong>Materiali:</strong> {product.materials}
+                </div>
+              )}
+              {product.care_instructions && (
+                <div className="mt-2">
+                  <strong>Cura:</strong> {product.care_instructions}
+                </div>
+              )}
+            </div>
+
+            <div className="pt-6 border-t">
+              <Button size="lg" className="w-full md:w-auto min-w-[200px]">
+                Aggiungi al Carrello
+              </Button>
+            </div>
+
+            {/* Trust Badges */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8">
+              <div className="flex flex-col items-center text-center p-4 bg-muted/30 rounded-lg">
+                <Star className="w-6 h-6 text-accent mb-2" />
+                <span className="text-sm font-medium">Fatto a Mano</span>
+              </div>
+              <div className="flex flex-col items-center text-center p-4 bg-muted/30 rounded-lg">
+                <Truck className="w-6 h-6 text-accent mb-2" />
+                <span className="text-sm font-medium">Spedizione Veloce</span>
+              </div>
+              <div className="flex flex-col items-center text-center p-4 bg-muted/30 rounded-lg">
+                <ShieldCheck className="w-6 h-6 text-accent mb-2" />
+                <span className="text-sm font-medium">Pagamenti Sicuri</span>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Reviews Section */}
+        <div className="mt-16 border-t pt-16">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-2xl font-serif font-bold">Recensioni ({reviews.length})</h2>
+            {user && (
+              <Button onClick={() => setShowReviewForm(!showReviewForm)}>
+                {showReviewForm ? "Annulla" : "Scrivi una recensione"}
+              </Button>
+            )}
+          </div>
+
+          {/* Review Form */}
+          {showReviewForm && user && (
+            <form onSubmit={handleSubmitReview} className="mb-8 p-6 bg-card rounded-lg border">
+              <div className="mb-4">
+                <label className="block text-sm font-medium mb-2">Valutazione</label>
+                <div className="flex gap-2">
+                  {[1, 2, 3, 4, 5].map((rating) => (
+                    <button
+                      key={rating}
+                      type="button"
+                      onClick={() => setReviewRating(rating)}
+                      className="text-2xl"
+                    >
+                      <Star
+                        className={`w-6 h-6 ${
+                          rating <= reviewRating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="mb-4">
+                <label htmlFor="comment" className="block text-sm font-medium mb-2">
+                  Commento
+                </label>
+                <textarea
+                  id="comment"
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  className="w-full min-h-[100px] p-3 rounded-md border border-input bg-background"
+                  required
+                />
+              </div>
+              <Button type="submit" disabled={submittingReview}>
+                {submittingReview ? "Invio..." : "Invia Recensione"}
+              </Button>
+            </form>
           )}
 
-          <button className="bg-indigo-600 text-white px-6 py-3 rounded-lg text-lg font-semibold hover:bg-indigo-700 transition-colors duration-300">
-            Add to Cart
-          </button>
+          {/* Reviews List */}
+          <div className="space-y-6">
+            {reviews.map((review) => (
+              <div key={review.id} className="p-6 bg-card rounded-lg border">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-4 h-4 ${
+                          i < review.rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    {new Date(review.created_at).toLocaleDateString("it-IT")}
+                  </span>
+                </div>
+                <p className="text-foreground">{review.comment}</p>
+                {review.is_verified_purchase && (
+                  <span className="inline-block mt-2 text-xs text-green-600 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded">
+                    Acquisto verificato
+                  </span>
+                )}
+              </div>
+            ))}
+            {reviews.length === 0 && (
+              <P className="text-center text-muted-foreground">Nessuna recensione ancora.</P>
+            )}
+          </div>
         </div>
-      </div>
+      </Container>
     </div>
   );
 }
