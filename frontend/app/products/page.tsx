@@ -116,7 +116,11 @@ export default function CatalogPage() {
                 animate={{ opacity: 1 }}
                 layout
               >
-                <ProductCard product={product} />
+                <ProductCard 
+                  product={product} 
+                  averageRating={product.average_rating}
+                  reviewCount={product.review_count}
+                />
               </motion.div>
             ))}
           </div>

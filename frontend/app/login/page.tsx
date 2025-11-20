@@ -8,6 +8,7 @@ import { Mail, Lock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/context/AuthContext";
+import GoogleLoginButton from "@/components/GoogleLoginButton";
 
 const LoginPage = () => {
   const router = useRouter();
@@ -81,13 +82,7 @@ const LoginPage = () => {
               />
             </div>
 
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <input id="remember-me" name="remember-me" type="checkbox" className="h-4 w-4 text-primary bg-background border-input rounded focus:ring-primary" />
-                <label htmlFor="remember-me" className="ml-2 block text-sm text-muted-foreground">
-                  Ricordami
-                </label>
-              </div>
+            <div className="flex items-center justify-end">
               <div className="text-sm">
                 <Button variant="link" asChild>
                   <Link href="/forgot-password">Password dimenticata?</Link>
@@ -95,21 +90,28 @@ const LoginPage = () => {
               </div>
             </div>
 
-            <div>
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Accesso in corso..." : "Accedi"}
-              </Button>
-            </div>
+            <Button type="submit" className="w-full h-12 text-base" disabled={loading}>
+              {loading ? "Accesso in corso..." : "Accedi"}
+            </Button>
           </form>
 
-          <div className="text-center mt-6">
-            <p className="text-sm text-muted-foreground">
-              Non hai un account?{' '}
-              <Button variant="link" asChild>
-                <Link href="/register">Registrati ora</Link>
-              </Button>
-            </p>
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border"></div>
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="px-2 bg-card text-muted-foreground">Oppure</span>
+            </div>
           </div>
+
+          <GoogleLoginButton text="signin_with" />
+
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            Non hai un account?{" "}
+            <Link href="/register" className="text-primary hover:underline font-medium">
+              Registrati
+            </Link>
+          </p>
         </div>
       </motion.div>
     </div>

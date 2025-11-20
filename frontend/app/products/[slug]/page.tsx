@@ -7,22 +7,34 @@ import { motion } from "framer-motion";
 import { Container } from "@/components/ui/Container";
 import { H1, P } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Button";
-import { Star, Truck, ShieldCheck, ArrowLeft } from "lucide-react";
+import { Star, Truck, ShieldCheck, ArrowLeft, Heart } from "lucide-react";
 import Link from "next/link";
 import { productService, Product } from "@/lib/services/products";
-import { reviewService, Review, CreateReviewData } from "@/lib/services/reviews";
+import { reviewService, Review } from "@/lib/services/reviews";
 import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { Input } from "@/components/ui/Input";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import ProductSchema from "@/components/seo/ProductSchema";
+import Head from "next/head";
 
 export default function ProductPage() {
   const params = useParams();
   const slug = params.slug as string;
   const { user } = useAuth();
+  const { addItem } = useCart();
+  const { isInWishlist, addItem: addToWishlist, removeItem: removeFromWishlist, items: wishlistItems } = useWishlist();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  
+  // Variant selection
+  const [selectedVariant, setSelectedVariant] = useState<number | null>(null);
+  const [quantity, setQuantity] = useState(1);
 
   // Review form state
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -36,6 +48,11 @@ export default function ProductPage() {
         setLoading(true);
         const productData = await productService.getProductBySlug(slug);
         setProduct(productData);
+        
+        // Auto-select first variant if available
+        if (productData.variants && productData.variants.length > 0) {
+          setSelectedVariant(productData.variants[0].id);
+        }
         
         // Fetch reviews for this product
         const reviewsData = await reviewService.getReviews(productData.id);
@@ -66,10 +83,52 @@ export default function ProductPage() {
       setReviewComment("");
       setReviewRating(5);
       setShowReviewForm(false);
+      toast.success("Recensione pubblicata con successo!");
     } catch (err) {
       console.error("Errore nell'invio della recensione:", err);
+      toast.error("Errore durante l'invio della recensione");
     } finally {
       setSubmittingReview(false);
+    }
+  };
+  
+  const handleAddToCart = async () => {
+    if (!selectedVariant || !product) {
+      toast.error("Seleziona una variante");
+      return;
+    }
+    
+    const variant = product.variants?.find(v => v.id === selectedVariant);
+    if (!variant) return;
+    
+    try {
+      await addItem(selectedVariant, quantity, variant.stock_quantity);
+      toast.success(`${product.name} aggiunto al carrello!`);
+    } catch (error) {
+      console.error("Error adding to cart:", error);
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Errore durante l'aggiunta al carrello");
+      }
+    }
+  };
+  
+  const handleWishlistToggle = async () => {
+    if (!user || !product) {
+      window.location.href = '/login';
+      return;
+    }
+    
+    if (isInWishlist(product.id)) {
+      const item = wishlistItems.find(i => i.product === product.id);
+      if (item) {
+        await removeFromWishlist(item.id);
+        toast.info("Rimosso dalla wishlist");
+      }
+    } else {
+      await addToWishlist(product.id);
+      toast.success("Aggiunto alla wishlist!");
     }
   };
 
@@ -97,7 +156,9 @@ export default function ProductPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pt-24 pb-12">
+    <>
+      {product && <ProductSchema product={product} />}
+      <div className="min-h-screen bg-background pt-24 pb-12">
       <Container>
         <Link href="/products" className="inline-flex items-center text-muted-foreground hover:text-primary mb-8 transition-colors">
           <ArrowLeft className="w-4 h-4 mr-2" /> Torna al catalogo
@@ -123,9 +184,43 @@ export default function ProductPage() {
 
           {/* Product Info */}
           <div className="space-y-8">
-            <div>
-              <H1 className="mb-2">{product.name}</H1>
-              <p className="text-2xl font-bold text-foreground">€{product.base_price}</p>
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <H1 className="mb-2">{product.name}</H1>
+                <div className="flex items-center gap-4 mb-2">
+                  <p className="text-2xl font-bold text-foreground">€{product.base_price}</p>
+                  {product.average_rating !== undefined && product.average_rating > 0 && (
+                    <div className="flex items-center gap-1">
+                      <div className="flex">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-4 h-4 ${
+                              i < Math.floor(product.average_rating || 0)
+                                ? "fill-yellow-400 text-yellow-400"
+                                : "text-gray-300"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-sm text-muted-foreground">
+                        ({product.review_count || 0})
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleWishlistToggle}
+                className={cn(
+                  "ml-4",
+                  isInWishlist(product.id) && "text-red-500 hover:text-red-600"
+                )}
+              >
+                <Heart className={cn("w-6 h-6", isInWishlist(product.id) && "fill-current")} />
+              </Button>
             </div>
 
             <div className="prose prose-stone dark:prose-invert">
@@ -142,8 +237,55 @@ export default function ProductPage() {
               )}
             </div>
 
+            {/* Variant Selection */}
+            {product.variants && product.variants.length > 0 && (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Seleziona Taglia e Colore</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {product.variants.map((variant) => (
+                      <button
+                        key={variant.id}
+                        onClick={() => setSelectedVariant(variant.id)}
+                        className={cn(
+                          "p-3 border rounded-md text-sm transition-colors",
+                          selectedVariant === variant.id
+                            ? "border-primary bg-primary/10 font-medium"
+                            : "border-border hover:border-primary/50",
+                          !variant.is_available && "opacity-50 cursor-not-allowed"
+                        )}
+                        disabled={!variant.is_available}
+                      >
+                        {variant.size} - {variant.color}
+                        <span className="block text-xs text-muted-foreground mt-1">
+                          {variant.is_available ? `Stock: ${variant.stock_quantity}` : "Esaurito"}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2">Quantità</label>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={quantity}
+                    onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
+                    className="w-24"
+                  />
+                </div>
+              </div>
+            )}
+
             <div className="pt-6 border-t">
-              <Button size="lg" className="w-full md:w-auto min-w-[200px]">
+              <Button 
+                size="lg" 
+                className="w-full md:w-auto min-w-[200px]"
+                onClick={handleAddToCart}
+                disabled={!selectedVariant}
+              >
                 Aggiungi al Carrello
               </Button>
             </div>
@@ -251,5 +393,6 @@ export default function ProductPage() {
         </div>
       </Container>
     </div>
+    </>
   );
 }

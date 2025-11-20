@@ -8,6 +8,7 @@ import { User, Mail, Lock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/context/AuthContext";
+import GoogleLoginButton from "@/components/GoogleLoginButton";
 
 const RegisterPage = () => {
   const router = useRouter();
@@ -135,19 +136,28 @@ const RegisterPage = () => {
               />
             </div>
 
-            <div>
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Registrazione in corso..." : "Registrati"}
-              </Button>
-            </div>
+            <Button type="submit" className="w-full h-12 text-base" disabled={loading}>
+              {loading ? "Registrazione in corso..." : "Registrati"}
+            </Button>
           </form>
+
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border"></div>
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="px-2 bg-card text-muted-foreground">Oppure</span>
+            </div>
+          </div>
+
+          <GoogleLoginButton text="signup_with" />
 
           <div className="text-center mt-6">
             <p className="text-sm text-muted-foreground">
               Hai già un account?{' '}
-              <Button variant="link" asChild>
-                <Link href="/login">Accedi ora</Link>
-              </Button>
+              <Link href="/login" className="text-primary hover:underline font-medium">
+                Accedi
+              </Link>
             </p>
           </div>
         </div>

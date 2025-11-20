@@ -9,24 +9,31 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ArrowLeft, CheckCircle, Plus } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { addressService, Address } from "@/lib/services/addresses";
-import { orderService } from "@/lib/services/orders";
+import { useCart } from "@/context/CartContext";
+import apiClient from "@/lib/api";
+import { toast } from "sonner";
 
-interface CartItem {
+interface Address {
   id: number;
-  name: string;
-  price: number;
-  quantity: number;
-  variantId: number;
+  first_name: string;
+  last_name: string;
+  phone: string;
+  street_address: string;
+  city: string;
+  state_province: string;
+  postal_code: string;
+  country: string;
+  is_default: boolean;
+  address_type: string;
 }
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { user } = useAuth();
+  const { items: cartItems, clearCart } = useCart();
   const [step, setStep] = useState(1); // 1: Shipping, 2: Payment, 3: Confirmation
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [orderNumber, setOrderNumber] = useState("");
@@ -38,38 +45,32 @@ export default function CheckoutPage() {
       return;
     }
 
+    // Redirect if cart is empty
+    if (cartItems.length === 0) {
+      router.push("/cart");
+      return;
+    }
+
     // Load addresses
     const fetchAddresses = async () => {
       try {
-        const data = await addressService.getAddresses();
-        setAddresses(data);
+        const response = await apiClient.get<Address[]>('/addresses/');
+        setAddresses(response.data);
         // Auto-select default address
-        const defaultAddr = data.find(a => a.is_default);
+        const defaultAddr = response.data.find((a: Address) => a.is_default);
         if (defaultAddr) setSelectedAddressId(defaultAddr.id);
       } catch (err) {
         console.error("Error loading addresses:", err);
       }
     };
 
-    // Load cart from localStorage
-    const loadCart = () => {
-      const cart = localStorage.getItem("cart");
-      if (cart) {
-        setCartItems(JSON.parse(cart));
-      } else {
-        // No items in cart, redirect to cart page
-        router.push("/cart");
-      }
-    };
-
     fetchAddresses();
-    loadCart();
-  }, [user, router]);
+  }, [user, router, cartItems]);
 
   const handleShippingSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAddressId) {
-      setError("Seleziona un indirizzo di spedizione");
+      toast.error("Seleziona un indirizzo di spedizione");
       return;
     }
     setError("");
@@ -79,7 +80,7 @@ export default function CheckoutPage() {
   const handlePaymentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAddressId) {
-      setError("Indirizzo di spedizione mancante");
+      toast.error("Indirizzo di spedizione mancante");
       return;
     }
 
@@ -91,31 +92,39 @@ export default function CheckoutPage() {
       const orderData = {
         shipping_address_id: selectedAddressId,
         items: cartItems.map(item => ({
-          variant_id: item.variantId,
+          variant_id: item.variant,
           quantity: item.quantity,
         })),
         payment_method: "card",
         notes: "",
       };
 
-      const order = await orderService.createOrder(orderData);
+      const response = await apiClient.post<{ order_number: string }>('/orders/', orderData);
+      const order = response.data;
       
       // Clear cart
-      localStorage.removeItem("cart");
+      await clearCart();
       
       // Save order number and go to confirmation
       setOrderNumber(order.order_number);
       setStep(3);
-    } catch (err: any) {
-      setError(err.response?.data?.error || "Errore nella creazione dell'ordine");
+      toast.success("Ordine completato con successo!");
+    } catch (err) {
+      const error = err as { response?: { data?: { error?: string } } };
+      const errorMessage = error.response?.data?.error || "Errore nella creazione dell'ordine";
+      setError(errorMessage);
+      toast.error(errorMessage);
       console.error("Order creation error:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  const calculateTotal = () => {
-    return cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const calculateSubtotal = () => {
+    return cartItems.reduce((sum, item) => {
+      const price = item.variant_details?.price || 0;
+      return sum + price * item.quantity;
+    }, 0);
   };
 
   if (step === 3) {
@@ -285,36 +294,42 @@ export default function CheckoutPage() {
             <div className="bg-card border rounded-lg p-6 shadow-sm sticky top-24">
               <H2 className="text-lg mb-4">Riepilogo Ordine</H2>
               <div className="space-y-3 mb-4">
-                {cartItems.map((item) => (
-                  <div key={item.id} className="flex justify-between text-sm">
-                    <span>
-                      {item.name} x {item.quantity}
-                    </span>
-                    <span>€{(item.price * item.quantity).toFixed(2)}</span>
-                  </div>
-                ))}
+                {cartItems.map((item) => {
+                  const product = item.variant_details?.product;
+                  const variant = item.variant_details;
+                  const price = variant?.price || 0;
+                  
+                  return (
+                    <div key={item.id} className="flex justify-between text-sm">
+                      <span>
+                        {product?.name} ({variant?.size} - {variant?.color}) x {item.quantity}
+                      </span>
+                      <span>€{(price * item.quantity).toFixed(2)}</span>
+                    </div>
+                  );
+                })}
               </div>
               <div className="border-t pt-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span>Subtotale</span>
-                  <span>€{calculateTotal().toFixed(2)}</span>
+                  <span>€{calculateSubtotal().toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Spedizione</span>
-                  <span>{calculateTotal() >= 100 ? "Gratis" : "€10.00"}</span>
+                  <span>{calculateSubtotal() >= 100 ? "Gratis" : "€10.00"}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>IVA (22%)</span>
-                  <span>€{(calculateTotal() * 0.22).toFixed(2)}</span>
+                  <span>€{(calculateSubtotal() * 0.22).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between font-bold text-lg pt-2 border-t">
                   <span>Totale</span>
                   <span>
                     €
                     {(
-                      calculateTotal() +
-                      (calculateTotal() >= 100 ? 0 : 10) +
-                      calculateTotal() * 0.22
+                      calculateSubtotal() +
+                      (calculateSubtotal() >= 100 ? 0 : 10) +
+                      calculateSubtotal() * 0.22
                     ).toFixed(2)}
                   </span>
                 </div>

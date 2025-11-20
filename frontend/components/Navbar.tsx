@@ -9,12 +9,14 @@ import { Container } from "./ui/Container";
 import { ThemeToggle } from "./ui/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { scrollY } = useScroll();
   const { user } = useAuth();
+  const { totalItems } = useCart();
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     if (latest > 50) {
@@ -71,7 +73,21 @@ export default function Navbar() {
           <Link href="/cart">
             <Button variant="ghost" size="icon" className="relative">
               <ShoppingBag className="w-5 h-5" />
-              <span className="absolute top-0 right-0 w-2 h-2 bg-primary rounded-full" />
+              {totalItems > 0 && (
+                <motion.span
+                  key={totalItems}
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ 
+                    type: "spring",
+                    stiffness: 500,
+                    damping: 15
+                  }}
+                  className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-primary-foreground text-xs font-bold rounded-full flex items-center justify-center"
+                >
+                  {totalItems}
+                </motion.span>
+              )}
             </Button>
           </Link>
         </div>

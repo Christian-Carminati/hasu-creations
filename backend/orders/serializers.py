@@ -1,5 +1,7 @@
 from rest_framework import serializers
 from .models import Order, OrderItem, Address, Coupon, WishlistItem, Cart, CartItem
+from products.models import Product, Variant
+from products.serializers import ProductImageSerializer
 
 class AddressSerializer(serializers.ModelSerializer):
     class Meta:
@@ -26,12 +28,35 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = '__all__'
 
+class CartProductSerializer(serializers.ModelSerializer):
+    images = ProductImageSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Product
+        fields = ['id', 'name', 'slug', 'base_price', 'images']
+
 class WishlistItemSerializer(serializers.ModelSerializer):
+    product_details = CartProductSerializer(source='product', read_only=True)
+
     class Meta:
         model = WishlistItem
         fields = '__all__'
+        read_only_fields = ['user']
+
+class CartVariantSerializer(serializers.ModelSerializer):
+    product = CartProductSerializer(read_only=True)
+    price = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Variant
+        fields = ['id', 'size', 'color', 'price', 'product', 'stock_quantity']
+    
+    def get_price(self, obj):
+        return obj.product.base_price + obj.price_adjustment
 
 class CartItemSerializer(serializers.ModelSerializer):
+    variant_details = CartVariantSerializer(source='variant', read_only=True)
+
     class Meta:
         model = CartItem
         fields = '__all__'
@@ -42,6 +67,7 @@ class CartSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cart
         fields = '__all__'
+        read_only_fields = ['user']
 
 class CreateOrderItemSerializer(serializers.Serializer):
     variant_id = serializers.IntegerField()
