@@ -19,8 +19,8 @@ export default function AboutPage() {
           >
             <H1 className="mb-6">La Nostra Storia</H1>
             <P className="text-lg mb-6">
-              Hasu Creations nasce dalla passione per l'artigianato e l'amore per i dettagli. 
-              Ogni capo è un'opera unica, pensata per esaltare la bellezza di chi lo indossa.
+              Hasu Creations nasce dalla passione per l’artigianato e l’amore per i dettagli. 
+              Ogni capo è un’opera unica, pensata per esaltare la bellezza di chi lo indossa.
             </P>
             <P>
               Crediamo nella moda lenta, etica e sostenibile. Non seguiamo le tendenze passeggere, 
@@ -34,7 +34,7 @@ export default function AboutPage() {
             className="relative h-[500px] rounded-lg overflow-hidden"
           >
             <Image
-              src="/placeholder.jpg" // Replace with actual image
+              src="/lotus.jpg"
               alt="Atelier Hasu Creations"
               fill
               className="object-cover"

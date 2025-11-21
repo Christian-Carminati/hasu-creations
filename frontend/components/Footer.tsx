@@ -4,6 +4,7 @@ import { H3, P, Small } from "./ui/Typography";
 import { Input } from "./ui/Input";
 import { Button } from "./ui/Button";
 import { Instagram, Facebook, Twitter } from "lucide-react";
+import { SOCIAL_LINKS } from "@/lib/constants";
 
 export default function Footer() {
   return (
@@ -51,9 +52,15 @@ export default function Footer() {
               <Button variant="default">Subscribe</Button>
             </div>
             <div className="flex gap-4 pt-4">
-              <Instagram className="w-5 h-5 text-secondary-foreground/80 hover:text-primary-foreground cursor-pointer transition-colors" />
-              <Facebook className="w-5 h-5 text-secondary-foreground/80 hover:text-primary-foreground cursor-pointer transition-colors" />
-              <Twitter className="w-5 h-5 text-secondary-foreground/80 hover:text-primary-foreground cursor-pointer transition-colors" />
+              <Link href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer">
+                <Instagram className="w-5 h-5 text-secondary-foreground/80 hover:text-primary-foreground cursor-pointer transition-colors" />
+              </Link>
+              <Link href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer">
+                <Facebook className="w-5 h-5 text-secondary-foreground/80 hover:text-primary-foreground cursor-pointer transition-colors" />
+              </Link>
+              <Link href={SOCIAL_LINKS.twitter} target="_blank" rel="noopener noreferrer">
+                <Twitter className="w-5 h-5 text-secondary-foreground/80 hover:text-primary-foreground cursor-pointer transition-colors" />
+              </Link>
             </div>
           </div>
         </div>
